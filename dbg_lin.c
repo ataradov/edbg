@@ -47,8 +47,6 @@ static char *get_string(int fd, int index)
   if (res < 0)
     return "";
 
-  check(res >= 2 && 0 == (res % 2), "invalid string descriptor response");
-
   int len = res/2 - 1;
   char *str = "<unknown>";
 
@@ -327,4 +325,3 @@ int dbg_dap_cmd(uint8_t *data, int resp_size, int req_size)
 
   return urb.actual_length - 1;
 }
-

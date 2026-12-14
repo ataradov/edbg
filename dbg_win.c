@@ -55,8 +55,6 @@ static char *get_string(WINUSB_INTERFACE_HANDLE handle, int index)
       LANGID_US_ENGLISH, (uint8_t *)buf, sizeof(buf), &size);
   check(res, "[bulk] WinUsb_GetDescriptor(STRING) failed");
 
-  check(size >= 2 && 0 == (size % 2), "invalid string descriptor response");
-
   int len = size/2 - 1;
   char *str = "<unknown>";
 
