@@ -121,6 +121,16 @@ void warning(char *fmt, ...)
 }
 
 //-----------------------------------------------------------------------------
+static void close_debugger(void)
+{
+  if (!g_debugger_open)
+    return;
+
+  g_debugger_open = false;
+  dbg_close();
+}
+
+//-----------------------------------------------------------------------------
 void check(bool cond, char *fmt, ...)
 {
   if (cond)
@@ -134,6 +144,7 @@ void check(bool cond, char *fmt, ...)
   fprintf(stderr, "\n");
   va_end(args);
 
+  close_debugger();
   exit(1);
 }
 
@@ -148,6 +159,7 @@ void error_exit(char *fmt, ...)
   fprintf(stderr, "\n");
   va_end(args);
 
+  close_debugger();
   exit(1);
 }
 
@@ -155,6 +167,7 @@ void error_exit(char *fmt, ...)
 void perror_exit(char *text)
 {
   perror(text);
+  close_debugger();
   exit(1);
 }
 
@@ -339,7 +352,7 @@ static void disconnect_debugger(void)
 {
   dap_led(0, 0);
   dap_disconnect();
-  dbg_close();
+  close_debugger();
 }
 
 //-----------------------------------------------------------------------------
