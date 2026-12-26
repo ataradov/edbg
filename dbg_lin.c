@@ -264,8 +264,20 @@ void dbg_close(void)
   int interface = g_debugger->use_v2 ? g_debugger->v2_interface : g_debugger->v1_interface;
 
   { // Release interface
-    int res = ioctl(g_debugger_fd, USBDEVFS_RELEASEINTERFACE, &interface);
-    check(res >= 0, "ioctl(RELEASEINTERFACE): %d", res);
+    if (ioctl(g_debugger_fd, USBDEVFS_RELEASEINTERFACE, &interface) < 0)
+      warning("ioctl(RELEASEINTERFACE): %s", strerror(errno));
+  }
+
+  { // Reattach the kernel driver detached by dbg_open(), else e.g. the hidraw
+    // device stays gone and other tools cannot find the debugger until replug
+    struct usbdevfs_ioctl cmd;
+
+    cmd.ifno = interface;
+    cmd.ioctl_code = USBDEVFS_CONNECT;
+    cmd.data = NULL;
+
+    if (ioctl(g_debugger_fd, USBDEVFS_IOCTL, &cmd) < 0)
+      warning("ioctl(CONNECT): %s", strerror(errno));
   }
 
   close(g_debugger_fd);
